@@ -1,5 +1,7 @@
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import {
+  describe, expect, it, vi,
+} from 'vitest';
 
 // fe-core's barrel imports itself, so the real helpers come from their defining modules.
 vi.mock('@openimis/fe-core', async () => {
@@ -24,10 +26,24 @@ const messages = {
   'bill.emptyLabel': 'None',
 };
 
-const renderPicker = (props = {}) => renderWithProviders(
-  <WorkflowsPicker label="workflow" onChange={() => {}} workflows={WORKFLOWS} {...props} />,
-  { messages },
-);
+const renderPicker = (props = {}) => {
+  const {
+    workflows, onChange = () => {}, withLabel, readOnly, value, withNull, nullLabel,
+  } = { workflows: WORKFLOWS, ...props };
+  return renderWithProviders(
+    <WorkflowsPicker
+      label="workflow"
+      onChange={onChange}
+      workflows={workflows}
+      withLabel={withLabel}
+      readOnly={readOnly}
+      value={value}
+      withNull={withNull}
+      nullLabel={nullLabel}
+    />,
+    { messages },
+  );
+};
 
 const openOptions = async () => {
   await userEvent.click(screen.getByRole('combobox'));
