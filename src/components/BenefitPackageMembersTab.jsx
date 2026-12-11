@@ -1,6 +1,5 @@
 import React from 'react';
-import { Tab } from '@mui/material';
-import { formatMessage, PublishedComponent } from '@openimis/fe-core';
+import { formatMessage, PublishedComponent, Tab } from '@openimis/fe-core';
 import { BENEFIT_PACKAGE_MEMBERS_TAB_VALUE } from '../constants';
 import BenefitPackageMembersSearcher from './BenefitPackageMembersSearcher';
 
@@ -28,7 +27,7 @@ function BenefitPackageMembersTabPanel({
   if (groupBeneficiaries) {
     return (
       <PublishedComponent
-        pubRef="policyHolder.TabPanel"
+        pubRef="core.TabPanel"
         module="socialProtection"
         index={BENEFIT_PACKAGE_MEMBERS_TAB_VALUE}
         value={value}

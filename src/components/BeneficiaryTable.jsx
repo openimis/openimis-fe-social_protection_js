@@ -1,7 +1,6 @@
 import React, {
   useMemo, useEffect, useRef, useCallback,
 } from 'react';
-import { injectIntl } from 'react-intl';
 import MaterialTable from '@material-table/core';
 import _ from 'lodash';
 import {
@@ -22,6 +21,7 @@ import {
   formatMessage,
   fetchCustomFilter,
   useModulesManager,
+  injectIntl,
 } from '@openimis/fe-core';
 import {
   LOC_LEVELS,
@@ -35,6 +35,9 @@ import {
 import NumberFilter from './MaterialTableNumberFilter';
 
 const DEFAULT_CELL_PADDING = '0 0 0 10px';
+// material-table merges its defaults with a spread, so an undefined `actions` prop
+// replaces its [] and a selectable table then crashes on actions.filter.
+const NO_ACTIONS = [];
 
 const createNumericFilterFn = (getValue) => (filter, rowData) => {
   const value = getValue(rowData);
@@ -64,7 +67,11 @@ const createNumericFilterFn = (getValue) => (filter, rowData) => {
   }
 };
 
-const getDynamicColumns = (translateFn, customFilters = []) => {
+// material-table calls a column's filter function for any filter value that is not
+// undefined, including the '' left by a cleared filter: an empty term filters nothing.
+const isEmptyTerm = (term) => term === undefined || term === null || term === '';
+
+export const getDynamicColumns = (translateFn, customFilters = []) => {
   if (!customFilters || !customFilters.length) return [];
 
   return customFilters
@@ -75,6 +82,7 @@ const getDynamicColumns = (translateFn, customFilters = []) => {
         return value === null || value === undefined ? '' : String(value);
       };
       let filterFn = (term, rowData) => {
+        if (isEmptyTerm(term)) return true;
         const value = rowData.jsonExt?.[field];
         if (value === null || value === undefined) return false;
         return String(value).toLowerCase().includes(term.toLowerCase());
@@ -85,7 +93,7 @@ const getDynamicColumns = (translateFn, customFilters = []) => {
         case 'boolean':
           renderFn = (rowData) => (rowData.jsonExt?.[field] ? translateFn('common.true') : translateFn('common.false'));
           filterFn = (term, rowData) => {
-            if (term === 'all') return true;
+            if (isEmptyTerm(term) || term === 'all') return true;
             return term === String(rowData.jsonExt?.[field]);
           };
           filterComponent = ({ columnDef, onFilterChanged }) => (
@@ -116,6 +124,7 @@ const getDynamicColumns = (translateFn, customFilters = []) => {
             return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString();
           };
           filterFn = (term, rowData) => {
+            if (isEmptyTerm(term)) return true;
             const value = rowData.jsonExt?.[field];
             if (value === null || value === undefined) return false;
             const date = new Date(value);
@@ -166,12 +175,14 @@ function PercentageEditField({
       error={isInvalid}
       helperText={isInvalid ? '0-100' : ''}
       placeholder={columnDef?.title}
-      InputProps={{
-        min: 0,
-        max: 100,
-        endAdornment: <InputAdornment position="end">%</InputAdornment>,
-      }}
       size="small"
+      slotProps={{
+        input: {
+          min: 0,
+          max: 100,
+          endAdornment: <InputAdornment position="end">%</InputAdornment>,
+        }
+      }}
     />
   );
 }
@@ -237,7 +248,7 @@ function BeneficiaryTable({
   fetchingBeneficiaries,
   onSelectionChange,
   tableTitle,
-  actions,
+  actions = NO_ACTIONS,
   isGroup,
   appliedFilters,
   appliedPageSize,
@@ -416,7 +427,9 @@ function BeneficiaryTable({
     return allColumns.map((c) => ({
       ...c,
       width: typeof c.field === 'string' && c.field.includes('email') ? '200px' : '140px',
-      tableData: { filterValue: initialFiltersRef.current[c.title] || '' },
+      // Only preset a saved filter: material-table applies every column whose filterValue
+      // is not undefined, so an '' preset would run every column filter on every row.
+      tableData: { filterValue: initialFiltersRef.current[c.title] },
     }));
   }, [
     isGroup, nameDoBFieldPrefix, locationFieldPrefix, translate,
@@ -476,7 +489,6 @@ function BeneficiaryTable({
           doubleHorizontalScroll: true,
           tableLayout: 'fixed',
           emptyRowsWhenPaging: false,
-          fixedColumns: { left: isGroup ? 3 : 2, right: 0 },
           actionsColumnIndex: -1,
         }}
         localization={{

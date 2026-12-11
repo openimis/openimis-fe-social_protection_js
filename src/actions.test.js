@@ -498,18 +498,19 @@ describe('social_protection actions', () => {
       expect(resolve('APPROVED').meta).toMatchObject({ userId: 'user-1', clientMutationLabel: 'Resolve task' });
     });
 
-    // Currently fails: the id reported in the metadata comes from a formatMutation call
-    // whose payload is thrown away, while the mutation actually sent carries the
-    // one prepareMutation generated. Nothing can correlate the two.
-    it.fails('sends the client mutation id it reports', () => {
-      const result = resolve('APPROVED');
+    it.each([
+      ['APPROVED', null],
+      ['FAILED', null],
+      ['ACCEPT', ['record-1']],
+      ['REJECT', ['record-1', 'record-2']],
+    ])('journals the client mutation id it sends (%s)', (decision, records) => {
+      const result = resolve(decision, records);
 
-      expect(result.variables.clientMutationId).toBe(result.meta.clientMutationId);
+      expect(result.variables.clientMutationId).toBeTruthy();
+      expect(result.meta.clientMutationId).toBe(result.variables.clientMutationId);
     });
 
-    // Currently fails: the operation declares $clientMutationLabel but no such variable is
-    // ever passed, so the audit label is dropped.
-    it.fails('sends the label its operation declares', () => {
+    it('sends the label its operation declares', () => {
       expect(resolve('APPROVED').variables.clientMutationLabel).toBe('Resolve task');
     });
   });

@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { injectIntl } from 'react-intl';
 import { TabBarGrid, TabBarPaper } from '../util/styles';
 import {
-  Contributions,
+  Contributions, injectIntl,
 } from '@openimis/fe-core';
 import {
   BENEFIT_PLAN_BENEFICIARIES_TAB_WRAPPER_VALUE,
@@ -11,7 +10,7 @@ import {
 } from '../constants';
 
 function BenefitPlanTabPanel({
-  intl, rights, benefitPlan, setConfirmedAction, onActiveTabChange, confirmed,
+  intl, rights, benefitPlan, setConfirmedAction, onActiveTabChange,
   edited, onEditedChanged, save, isSaving, canSave,
 }) {
   const [activeTab, setActiveTab] = useState(BENEFIT_PLAN_BENEFICIARIES_TAB_WRAPPER_VALUE);
@@ -22,7 +21,7 @@ function BenefitPlanTabPanel({
 
   const handleChange = (_, tab) => {
     setActiveTab(tab);
-    onActiveTabChange(tab);
+    onActiveTabChange?.(tab);
   };
 
   return (
@@ -45,7 +44,6 @@ function BenefitPlanTabPanel({
         value={activeTab}
         benefitPlan={benefitPlan}
         setConfirmedAction={setConfirmedAction}
-        confirmed={confirmed}
         edited={edited}
         onEditedChanged={onEditedChanged}
         save={save}

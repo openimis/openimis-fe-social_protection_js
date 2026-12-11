@@ -1,6 +1,5 @@
 import React from 'react';
-import { Tab } from '@mui/material';
-import { formatMessage, PublishedComponent } from '@openimis/fe-core';
+import { formatMessage, PublishedComponent, Tab } from '@openimis/fe-core';
 import { BENEFIT_PLAN_CHANGELOG_TAB_VALUE } from '../constants';
 
 function BenefitPlanChangelogTabLabel({
@@ -22,7 +21,7 @@ function BenefitPlanChangelogTabPanel({
 }) {
   return (
     <PublishedComponent
-      pubRef="policyHolder.TabPanel"
+      pubRef="core.TabPanel"
       module="socialProtection"
       index={BENEFIT_PLAN_CHANGELOG_TAB_VALUE}
       value={value}

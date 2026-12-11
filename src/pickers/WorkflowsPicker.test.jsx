@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@openimis/fe-core', async () => {
   const selectInput = await vi.importActual('@openimis/fe-core/components/inputs/SelectInput');
   const i18n = await vi.importActual('@openimis/fe-core/helpers/i18n');
-  return { SelectInput: selectInput.default, formatMessage: i18n.formatMessage };
+  return { SelectInput: selectInput.default, formatMessage: i18n.formatMessage, injectIntl: i18n.injectIntl };
 });
 
 const { default: WorkflowsPicker } = await import('./WorkflowsPicker');

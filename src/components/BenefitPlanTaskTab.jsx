@@ -1,8 +1,7 @@
 import React from 'react';
-import { Tab } from '@mui/material';
 import {
   formatMessage, PublishedComponent,
-  useModulesManager,
+  useModulesManager, Tab,
 } from '@openimis/fe-core';
 import { BENEFIT_PLAN_TASK_TAB_VALUE, BENEFIT_PLAN_LABEL, TASK_CONTRIBUTION_KEY } from '../constants';
 
@@ -34,7 +33,7 @@ function BenefitPlanTaskTabPanel({
   }
   return (
     <PublishedComponent
-      pubRef="policyHolder.TabPanel"
+      pubRef="core.TabPanel"
       module="individual"
       index={BENEFIT_PLAN_TASK_TAB_VALUE}
       value={value}
